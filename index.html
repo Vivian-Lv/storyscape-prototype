@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Storyscape | Archive</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --folder: #f2eee3; --ink: #1a1a1a; --texture: url('https://www.transparenttextures.com/patterns/cream-paper.png'); }
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background-color: #d9d4c7; font-family: 'Space Mono', monospace; display: flex; align-items: center; justify-content: center; }
+        
+        .folder-container { position: relative; width: 90%; max-width: 380px; height: 85%; background: var(--folder); background-image: var(--texture); border-radius: 0 20px 20px 20px; box-shadow: 15px 15px 40px rgba(0,0,0,0.15); display: flex; flex-direction: column; align-items: center; padding: 30px 20px; box-sizing: border-box; transition: all 0.5s ease; }
+
+        /* Left Tab (Always there) */
+        .left-tab { position: absolute; left: -35px; top: 40px; width: 35px; height: 140px; background: var(--folder); background-image: var(--texture); border-radius: 12px 0 0 12px; display: flex; align-items: center; justify-content: center; box-shadow: -5px 5px 15px rgba(0,0,0,0.05); }
+        .tab-text { transform: rotate(-90deg); white-space: nowrap; font-size: 13px; font-weight: 700; letter-spacing: 2px; color: var(--ink); text-transform: uppercase; }
+
+        /* Right Tabs (Hidden initially) */
+        .right-tabs { position: absolute; right: -30px; top: 100px; display: flex; flex-direction: column; gap: 10px; opacity: 0; transition: opacity 0.5s ease; pointer-events: none; }
+        .story-tab { width: 30px; height: 80px; background: #e6e2d6; background-image: var(--texture); border: 1px solid rgba(0,0,0,0.05); border-radius: 0 10px 10px 0; display: flex; align-items: center; justify-content: center; cursor: pointer; writing-mode: vertical-rl; text-orientation: mixed; font-size: 10px; font-weight: 700; color: var(--ink); }
+        .story-tab.active { background: #dcd8cc; border-left: none; width: 35px; }
+
+        /* Camera Frame */
+        #camera-frame { width: 100%; aspect-ratio: 3 / 4; background: #000; overflow: hidden; margin-bottom: 20px; border: 1px solid rgba(0,0,0,0.1); }
+        #camera-feed { width: 100%; height: 100%; object-fit: cover; }
+
+        /* Buttons & Content */
+        .find-btn { background: var(--ink); color: #fff; border: none; padding: 15px 40px; font-family: inherit; font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; }
+        #preview-box { margin-top: 15px; text-align: left; width: 100%; display: none; }
+        .teaser { font-size: 11px; line-height: 1.5; border-left: 2px solid var(--ink); padding-left: 10px; margin-bottom: 15px; }
+        .unfold-btn { background: transparent; color: var(--ink); border: 1px solid var(--ink); padding: 10px 20px; font-size: 11px; text-transform: uppercase; cursor: pointer; width: 100%; }
+
+        .loading { display: none; margin-top: 20px; }
+        .spinner { width: 20px; height: 20px; border: 2px solid var(--ink); border-top-color: transparent; border-radius: 50%; animation: spin 1s infinite linear; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Logic States */
+        .show-tabs .right-tabs { opacity: 1; pointer-events: auto; }
+    </style>
+</head>
+<body>
+
+    <div id="main-folder" class="folder-container">
+        <div class="left-tab"><div class="tab-text">Storyscape</div></div>
+
+        <div class="right-tabs" id="tabs-container">
+            <div class="story-tab" onclick="showStory(1920)">1920</div>
+            <div class="story-tab" onclick="showStory(1964)">1964</div>
+            <div class="story-tab" onclick="showStory(2049)">2049</div>
+        </div>
+
+        <div id="camera-frame"><video id="camera-feed" autoplay playsinline></video></div>
+
+        <button id="find-btn" class="find-btn" onclick="triggerSearch()">Find Archive</button>
+        
+        <div id="loader" class="loading"><div class="spinner"></div></div>
+
+        <div id="preview-box">
+            <p id="story-meta" style="font-size: 9px; opacity: 0.5; margin-bottom: 5px;"></p>
+            <div id="story-teaser" class="teaser"></div>
+            <button class="unfold-btn" onclick="alert('Proceeding to Page 3 Immersive Experience...')">Unfold Archive</button>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById('camera-feed');
+        navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(s=>{video.srcObject=s;});
+
+        function triggerSearch() {
+            document.getElementById('find-btn').style.display = 'none';
+            document.getElementById('loader').style.display = 'block';
+
+            setTimeout(() => {
+                document.getElementById('loader').style.display = 'none';
+                document.getElementById('main-folder').classList.add('show-tabs');
+                showStory(1920); // Default to first story
+            }, 1500);
+        }
+
+        function showStory(year) {
+            document.getElementById('preview-box').style.display = 'block';
+            const content = {
+                1920: { meta: "Historical / Sather Gate", text: "You are an architect's assistant. A secret blueprint is hidden within the stone ornaments of the gate." },
+                1964: { meta: "Protest / Sproul Plaza", text: "The air is electric. You are a journalist capturing the moment that changed Berkeley forever." },
+                2049: { meta: "Sci-Fi / Memorial Glade", text: "The trees are bio-luminescent now. You are a scout looking for the last server of a forgotten civilization." }
+            };
+            document.getElementById('story-meta').innerText = content[year].meta;
+            document.getElementById('story-teaser').innerText = content[year].text;
+            
+            // UI tab active state
+            const tabs = document.querySelectorAll('.story-tab');
+            tabs.forEach(t => t.classList.remove('active'));
+            event.target.classList?.add('active');
+        }
+    </script>
+</body>
+</html>
